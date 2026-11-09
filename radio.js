@@ -1,7 +1,12 @@
 var Radio = {
 check: function(){
-    console.log("Magenta level checked".magenta)
+<<<<<<< HEAD
     console.log("Radio Ready !")
+    console.log("Magenta level checked".magenta)
+=======
+console.log("Radio Ready !")
+console.log("Blue level checked".blue)
+>>>>>>> main
 return true
 }
 }
