@@ -2,10 +2,11 @@
 
 Description : Offer a recursive descent parser implemented in Javascript for reading and processing the ICALENDAR Format (VPF). This format allows to describe any list plannings in the format ICALENDAR. The files are in text format and should respect the following grammar.
 
-<liste_poi> = *(<poi> <eol>) "$$"
-<poi> = "START_POI" <eol> <body> "END_POI"
-<body> = <name> <eol> <latlng> <eol> <optional>
-<optional> = *(<note> <eol>)
+<planning> = '###' WSP <acteur> <eol> <jours> <eol> 48(<creneau> / <creneau_vide>) ';'
+<jours> = 'lundi;mardi;mercredi;jeudi;vendredi;samedi;dimanche'
+<creneau_vide> = 'vide'
+<creneau> = <metier> WSP '('<nom>')' / <nom> WSP '('<adresse>')'
+<acteur> = 
 <name> = "name: " 1*WCHAR
 <latlng> = "latlng: " ?"-" 1*3DIGIT "." 1*DIGIT ";" ?"-" 1*3DIGIT "." 1*DIGIT
 <note> = "note: " "0"/"1"/"2"/"3"/"4"/"5"
