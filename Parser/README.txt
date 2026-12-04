@@ -1,6 +1,6 @@
-### README - Verbose POI Format (VPF) Parser - TP GL02
+### README - ICALENDAR Format (VPF) Parser - Projet GL02
 
-Description : Offer a recursive descent parser implemented in Javascript for reading and processing the Verbose POI Format (VPF). This format allows to describe any list of Point of Interest (POI) with an associated list of evaluation. The files are in text format and should respect the following grammar.
+Description : Offer a recursive descent parser implemented in Javascript for reading and processing the ICALENDAR Format (VPF). This format allows to describe any list plannings in the format ICALENDAR. The files are in text format and should respect the following grammar.
 
 <liste_poi> = *(<poi> <eol>) "$$"
 <poi> = "START_POI" <eol> <body> "END_POI"

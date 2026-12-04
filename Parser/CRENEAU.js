@@ -1,4 +1,4 @@
-var Planning = function(cren, actr, jr, hr, nm, ad, met, inf){
+var ICALENDAR = function(cren, actr, jr, hr, nm, ad, met, inf){
     this.creneau = cren;
     this.acteur = actr;
     this.jour = jr;
@@ -20,4 +20,4 @@ var Planning = function(cren, actr, jr, hr, nm, ad, met, inf){
 
 
 
-module.exports = Planning;
+module.exports = ICALENDAR;
