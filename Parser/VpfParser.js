@@ -1,12 +1,15 @@
-var POI = require('./POI');
+var ICALENDAR = require('./ICALENDAR');
 
 
 // VpfParser
 
 var VpfParser = function(sTokenize, sParsedSymb){
 	// The list of POI parsed from the input file.
-	this.parsedPOI = [];
-	this.symb = ["START_POI","name","latlng","note","END_POI","$$"];
+	this.parsedCreneaux = [];
+	this.symb = ["acteur", "creneau", "jour", "metier", "nom", "adresse", "infos"];
+	this.jours = [];
+    this.acteurNom = "";
+    this.acteurMetier = "";
 	this.showTokenize = sTokenize;
 	this.showParsedSymbols = sParsedSymb;
 	this.errorCount = 0;
@@ -17,19 +20,19 @@ var VpfParser = function(sTokenize, sParsedSymb){
 // tokenize : tranform the data input into a list
 // <eol> = CRLF
 VpfParser.prototype.tokenize = function(data){
-	var separator = /(\r\n|: )/;
+	var separator = /\r\n|\n|\r/;
 	data = data.split(separator);
-	data = data.filter((val, idx) => !val.match(separator)); 					
+	data = data.filter(val => val.trim() !== "");
 	return data;
 }
 
 // parse : analyze data by calling the first non terminal rule of the grammar
 VpfParser.prototype.parse = function(data){
-	var tData = this.tokenize(data);
-	if(this.showTokenize){
-		console.log(tData);
-	}
-	this.listPoi(tData);
+    var tData = this.tokenize(data);
+    if(this.showTokenize){
+        console.log(tData);
+    }
+    this.listCreneaux(tData);
 }
 
 // Parser operand
@@ -84,76 +87,74 @@ VpfParser.prototype.expect = function(s, input){
 
 // Parser rules
 
-// <liste_poi> = *(<poi>) "$$"
-VpfParser.prototype.listPoi = function(input){
-	this.poi(input);
+// <planning> = <acteur> <jours> *(<creneau>)
+VpfParser.prototype.listCreneaux = function(input){
+	this.acteur(input);
+	this.joursSemaine(input);
 	this.expect("$$", input);
 }
 
-// <poi> = "START_POI" <eol> <body> "END_POI"
-VpfParser.prototype.poi = function(input){
+// <acteur> = "###" Nom "-->" Métier
+VpfParser.prototype.acteur = function(input){
 
-	if(this.check("START_POI", input)){
-		this.expect("START_POI", input);
-		var args = this.body(input);
-		var p = new POI(args.nm, args.lt, args.lg, []);
-		this.note(input, p);
-		this.expect("END_POI",input);
-		this.parsedPOI.push(p);
-		if(input.length > 0){
-			this.poi(input);
-		}
-		return true;
-	}else{
-		return false;
-	}
+    var curS = this.next(input);
+
+    var matched = curS.match(/^###\s*(.+?)\s*-->\s*(.+)$/);
+    if(matched){
+        this.acteurNom = matched[1].trim();
+        this.acteurMetier = matched[2].trim();
+
+        return true;
+    }else{
+        return false;
+    }
 
 }
 
-// <body> = <name> <eol> <latlng> <eol> <optional>
-VpfParser.prototype.body = function(input){
-	var nm = this.name(input);
-	var ltlg = this.latlng(input);
-	return { nm: nm, lt: ltlg.lat, lg: ltlg.lng };
+// <creneau> = 7 cellules séparées par un ;
+VpfParser.prototype.creneau = function(input){
+
+    var curS = this.next(input);
+    var cells = curS.split(";");
+    for(var i = 0; i < cells.length; i++){
+
+        var content = cells[i].trim();
+        if(content.toLowerCase() === "vide" || content === ""){
+            continue;
+        }
+        var args = this.description(content);
+        if(args){
+            var cren = "Line " + (this.ligneCourante || 1);
+
+            var c = new ICALENDAR(
+                cren,
+                this.acteurNom,
+                this.jours[i],
+                "",
+                args.nm,
+                args.ad,
+                this.acteurMetier,
+                ""
+            );
+            this.parsedCreneaux.push(c);
+        }
+    }
+    this.ligneCourante = (this.ligneCourante || 1) + 1;
 }
 
-// <name> = "name: " 1*WCHAR
-VpfParser.prototype.name = function(input){
-	this.expect("name",input)
-	var curS = this.next(input);
-	if(matched = curS.match(/[\wàéèêîù'\s]+/i)){
-		return matched[0];
-	}else{
-		this.errMsg("Invalid name", input);
-	}
-}
-
-// <latlng> = "latlng: " ?"-" 1*3DIGIT "." 1*DIGIT", " ?"-" 1*3DIGIT "." 1*DIGIT
-VpfParser.prototype.latlng = function(input){
-	this.expect("latlng",input)
-	var curS = this.next(input);
-	if(matched = curS.match(/(-?\d+(\.\d+)?);(-?\d+(\.\d+)?)/)){
-		return { lat: matched[1], lng: matched[3] };
-	}else{
-		this.errMsg("Invalid latlng", input);
-	}
-}
-
-// <optional> = *(<note>)
-// <note> = "note: " "0"/"1"/"2"/"3"/"4"/"5"
-VpfParser.prototype.note = function (input, curPoi){
-	if(this.check("note", input)){
-		this.expect("note", input);
-		var curS = this.next(input);
-		if(matched = curS.match(/[12345]/)){
-			curPoi.addRating(matched[0]);
-			if(input.length > 0){
-				this.note(input, curPoi);
-			}
-		}else{
-			this.errMsg("Invalid note");
-		}	
-	}
+// <optional> = *(<description>)
+// <description> = Nom "(" Adresse ")"
+VpfParser.prototype.description = function(input){
+    var matched = input.match(/^(.+?)\s*\((.+)\)$/);
+    if(matched){
+        return {
+            nm: matched[1].trim(),
+            ad: matched[2].trim()
+        };
+    }else{
+        this.errMsg("Invalid description", input);
+        return null;
+    }
 }
 
 module.exports = VpfParser;
