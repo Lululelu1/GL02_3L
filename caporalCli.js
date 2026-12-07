@@ -21,22 +21,23 @@ function lirePlanning(file, logger, suite) {
 }
 
 
+
+
 function afficherCreneau(creneau, logger) {
-  let texte = creneau.jour +
-    " — créneau " + creneau.heure +
-    " — " + creneau.nom;
+        let texte = creneau.jour +
+        " — créneau " + creneau.heure +
+        " — " + creneau.nom;
 
-  if (creneau.metier) {
-    texte += " — métier : " + creneau.metier;
-  }
+    if (creneau.metier) {
+        texte += " — métier : " + creneau.metier;
+    }
 
-  if (creneau.adresse) {
-    texte += " — adresse : " + creneau.adresse;
-  }
+    if (creneau.adresse) {
+        texte += " — adresse : " + creneau.adresse;
+    }
 
-  logger.info(texte);
-}
-
+    logger.info(texte);
+    }
 
 cli
   .command("check", "Vérifier un fichier de planning")
@@ -60,7 +61,77 @@ cli
       logger.warn(`Le fichier contient ${parser.errorCount} erreur(s).`);
     }
   })
+   
+    .command("show", "Afficher les rendez-vous d'un planning")
+  .argument("<file>", "Chemin du fichier à afficher")
+  .action(function({ args, logger }) {
+    lirePlanning(args.file, logger, function(parser) {
+      if (parser.parsedCreneaux.length === 0) {
+        logger.info("Aucun rendez-vous dans ce planning.");
+        return;
+      }
 
+      parser.parsedCreneaux.forEach(function(creneau) {
+        afficherCreneau(creneau, logger);
+      });
+    });
+  })
+    
+.command("search", "Rechercher dans les rendez-vous d'un planning")
+  .argument("<file>", "Chemin du fichier à rechercher")
+  .argument("<needle>", "Texte à rechercher")
+  .action(function({ args, logger }) {
+    lirePlanning(args.file, logger, function(parser) {
+      const recherche = args.needle.toLowerCase();
+      let nombreResultats = 0;
+
+      parser.parsedCreneaux.forEach(function(creneau) {
+        const texte =
+          creneau.acteur + " " +
+          creneau.jour + " " +
+          creneau.nom + " " +
+          creneau.adresse + " " +
+          creneau.metier;
+
+        if (texte.toLowerCase().indexOf(recherche) !== -1) {
+          afficherCreneau(creneau, logger);
+          nombreResultats++;
+        }
+      });
+
+      if (nombreResultats === 0) {
+        logger.info("Aucun rendez-vous correspondant.");
+      }
+    });
+  })
+
+.command("group-day", "Afficher les rendez-vous regroupés par jour")
+  .argument("<file>", "Chemin du fichier à afficher")
+  .action(function({ args, logger }) {
+    lirePlanning(args.file, logger, function(parser) {
+      const jours = [
+        "lundi", "mardi", "mercredi", "jeudi",
+        "vendredi", "samedi", "dimanche"
+      ];
+
+      jours.forEach(function(jour) {
+        logger.info("\n" + jour + " :");
+
+        let nombrePourCeJour = 0;
+
+        parser.parsedCreneaux.forEach(function(creneau) {
+          if (creneau.jour === jour) {
+            afficherCreneau(creneau, logger);
+            nombrePourCeJour++;
+          }
+        });
+
+        if (nombrePourCeJour === 0) {
+          logger.info("Aucun rendez-vous.");
+        }
+      });
+    });
+  })
 
   .command("readme", "Afficher le fichier README.md")
   .action(async ({ logger }) => {
