@@ -1,5 +1,5 @@
 const fs = require("node:fs/promises");
-const VpfParser = require("./VpfParser.js");
+const PlaParser = require("./PlaParser.js");
 const cli = require("@caporal/core").default;
 
 function lirePlanning(file, logger, suite) {
@@ -9,7 +9,7 @@ function lirePlanning(file, logger, suite) {
       return;
     }
 
-    const parser = new VpfParser();
+    const parser = new PlaParser();
 
     if (!parser.parse(data)) {
       logger.warn("Le fichier contient " + parser.errorCount + " erreur(s).");
@@ -51,7 +51,7 @@ cli
       return;
     }
 
-    const parser = new VpfParser();
+    const parser = new PlaParser();
     const fichierValide = parser.parse(data);
 
     if (fichierValide) {
