@@ -1,6 +1,8 @@
 const fs = require("node:fs/promises");
 const PlaParser = require("./PlaParser.js");
 const cli = require("@caporal/core").default;
+const FICHIER_JSON = "Donnees_json/donnees_stockee.json"
+
 
 function lirePlanning(file, logger, suite) {
   fs.readFile(file, "utf8", function(err, data) {
@@ -66,6 +68,17 @@ function analyserCreneau(brut) {
 }
 
 function analyserFichierPla(contenu) {
+  const JOURS = [
+  "lundi",
+  "mardi",
+  "mercredi",
+  "jeudi",
+  "vendredi",
+  "samedi",
+  "dimanche"
+  ];
+  const NOMBRE_CRENEAUX = 48;
+
   const lignes = contenu
     .replace(/^\uFEFF/, "")
     .split(/\r?\n/)
@@ -301,7 +314,7 @@ cli
     });
   })
 
-.command("import", "Importer un fichier .pla dans le fichier .json")
+.command("import-dom", "Importer un fichier domicile .pla dans le fichier .json")
 .argument("<file>", "Chemin du fichier .pla à importer")
 .action(async ({ args, logger }) => {
   try {
