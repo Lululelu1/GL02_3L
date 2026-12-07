@@ -109,7 +109,7 @@ VpfParser.prototype.parseCreneau = function(ligne, index) {
 		var entreParentheses = description[2].trim();
 		var estAdresse = /\d|,/.test(entreParentheses);
 
-		var creneau = new Creneau(
+		var creneau = new CRENEAU(
 			"Ligne " + (index + 3),
 			this.acteurNom,
 			this.jours[indexJour],

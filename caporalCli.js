@@ -59,13 +59,13 @@ cli
     } else {
       logger.warn(`Le fichier contient ${parser.errorCount} erreur(s).`);
     }
-  });
+  })
 
 
-  .command("readme", "Afficher le fichier README.txt")
+  .command("readme", "Afficher le fichier README.md")
   .action(async ({ logger }) => {
     try {
-      const contenu = await fs.readFile("./README.txt", "utf8");
+      const contenu = await fs.readFile("./README.md", "utf8");
       logger.info(contenu);
     } catch (err) {
       logger.warn(`Impossible de lire le README : ${err.message}`);
