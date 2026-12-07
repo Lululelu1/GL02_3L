@@ -1,160 +1,133 @@
-var ICALENDAR = require('./ICALENDAR');
+var CRENEAU = require("./CRENEAU.js")
 
-
-// VpfParser
-
-var VpfParser = function(sTokenize, sParsedSymb){
-	// The list of POI parsed from the input file.
+var VpfParser = function() {
 	this.parsedCreneaux = [];
-	this.symb = ["acteur", "creneau", "jour", "metier", "nom", "adresse", "infos"];
-	this.jours = [];
-    this.acteurNom = "";
-    this.acteurMetier = "";
-	this.showTokenize = sTokenize;
-	this.showParsedSymbols = sParsedSymb;
+	this.errors = [];
 	this.errorCount = 0;
-}
+	this.acteurNom = "";
+	this.acteurContexte = "";
+	this.jours = [];
+};
 
-// Parser procedure
+VpfParser.prototype.tokenize = function(data) {
+	var lignes = data.split(/\r\n|\n|\r/);
 
-// tokenize : tranform the data input into a list
-// <eol> = CRLF
-VpfParser.prototype.tokenize = function(data){
-	var separator = /\r\n|\n|\r/;
-	data = data.split(separator);
-	data = data.filter(val => val.trim() !== "");
-	return data;
-}
-
-// parse : analyze data by calling the first non terminal rule of the grammar
-VpfParser.prototype.parse = function(data){
-    var tData = this.tokenize(data);
-    if(this.showTokenize){
-        console.log(tData);
-    }
-    this.listCreneaux(tData);
-}
-
-// Parser operand
-
-VpfParser.prototype.errMsg = function(msg, input){
-	this.errorCount++;
-	console.log("Parsing Error ! on "+input+" -- msg : "+msg);
-}
-
-// Read and return a symbol from input
-VpfParser.prototype.next = function(input){
-	var curS = input.shift();
-	if(this.showParsedSymbols){
-		console.log(curS);
+	while (lignes.length > 0 && lignes[lignes.length - 1].trim() === "") {
+		lignes.pop();
 	}
-	return curS
-}
 
-// accept : verify if the arg s is part of the language symbols.
-VpfParser.prototype.accept = function(s){
-	var idx = this.symb.indexOf(s);
-	// index 0 exists
-	if(idx === -1){
-		this.errMsg("symbol "+s+" unknown", [" "]);
+	return lignes;
+};
+
+VpfParser.prototype.parse = function(data) {
+	this.parsedCreneaux = [];
+	this.errors = [];
+	this.errorCount = 0;
+
+	var lignes = this.tokenize(data);
+
+	if (lignes.length < 2) {
+		this.erreur("Le fichier est incomplet.");
 		return false;
 	}
 
-	return idx;
-}
+	this.parseActeur(lignes[0]);
+	this.parseJours(lignes[1]);
 
+	var lignesCreneaux = lignes.slice(2);
 
-
-// check : check whether the arg elt is on the head of the list
-VpfParser.prototype.check = function(s, input){
-	if(this.accept(input[0]) == this.accept(s)){
-		return true;	
+	if (lignesCreneaux.length !== 48) {
+		this.erreur(
+			"48 lignes de créneaux attendues, " +
+			lignesCreneaux.length + " trouvée(s)."
+		);
 	}
-	return false;
-}
 
-// expect : expect the next symbol to be s.
-VpfParser.prototype.expect = function(s, input){
-	if(s == this.next(input)){
-		//console.log("Reckognized! "+s)
-		return true;
-	}else{
-		this.errMsg("symbol "+s+" doesn't match", input);
+	lignesCreneaux.forEach((ligne, index) => {
+		this.parseCreneau(ligne, index);
+	});
+
+	return this.errorCount === 0;
+};
+
+VpfParser.prototype.parseActeur = function(ligne) {
+	var resultat = ligne.match(/^###\s*(.+?)\s+--\s+(.+)$/);
+
+	if (!resultat) {
+		this.erreur("En-tête invalide : " + ligne);
+		return;
 	}
-	return false;
-}
+
+	this.acteurNom = resultat[1].trim();
+	this.acteurContexte = resultat[2].trim();
+};
+
+VpfParser.prototype.parseJours = function(ligne) {
+	var joursAttendues = [
+		"lundi", "mardi", "mercredi", "jeudi",
+		"vendredi", "samedi", "dimanche"
+	];
+
+	this.jours = ligne.split(";").map(jour => jour.trim().toLowerCase());
 
 
-// Parser rules
+	if (this.jours.length === 8 && this.jours[7] === "") {
+		this.jours.pop();
+	}
 
-// <planning> = <acteur> <jours> *(<creneau>)
-VpfParser.prototype.listCreneaux = function(input){
-	this.acteur(input);
-	this.joursSemaine(input);
-	this.expect("$$", input);
-}
+	if (JSON.stringify(this.jours) !== JSON.stringify(joursAttendues)) {
+		this.erreur("La ligne des jours est invalide.");
+	}
+};
 
-// <acteur> = "###" Nom "-->" Métier
-VpfParser.prototype.acteur = function(input){
+VpfParser.prototype.parseCreneau = function(ligne, index) {
+	var cellules = ligne.split(";").map(cellule => cellule.trim());
 
-    var curS = this.next(input);
 
-    var matched = curS.match(/^###\s*(.+?)\s*-->\s*(.+)$/);
-    if(matched){
-        this.acteurNom = matched[1].trim();
-        this.acteurMetier = matched[2].trim();
+	if (cellules.length === 8 && cellules[7] === "") {
+		cellules.pop();
+	}
 
-        return true;
-    }else{
-        return false;
-    }
+	if (cellules.length !== 7) {
+		this.erreur("Ligne " + (index + 3) + " : 7 cellules attendues.");
+		return;
+	}
 
-}
+	cellules.forEach((contenu, indexJour) => {
+		if (contenu === "" || contenu.toLowerCase() === "vide") {
+			return;
+		}
 
-// <creneau> = 7 cellules séparées par un ;
-VpfParser.prototype.creneau = function(input){
+		var description = contenu.match(/^(.+?)\s*\((.+)\)$/);
 
-    var curS = this.next(input);
-    var cells = curS.split(";");
-    for(var i = 0; i < cells.length; i++){
+		if (!description) {
+			this.erreur("Description invalide : " + contenu);
+			return;
+		}
 
-        var content = cells[i].trim();
-        if(content.toLowerCase() === "vide" || content === ""){
-            continue;
-        }
-        var args = this.description(content);
-        if(args){
-            var cren = "Line " + (this.ligneCourante || 1);
+		var avantParentheses = description[1].trim();
+		var entreParentheses = description[2].trim();
+		var estAdresse = /\d|,/.test(entreParentheses);
 
-            var c = new ICALENDAR(
-                cren,
-                this.acteurNom,
-                this.jours[i],
-                "",
-                args.nm,
-                args.ad,
-                this.acteurMetier,
-                ""
-            );
-            this.parsedCreneaux.push(c);
-        }
-    }
-    this.ligneCourante = (this.ligneCourante || 1) + 1;
-}
+		var creneau = new Creneau(
+			"Ligne " + (index + 3),
+			this.acteurNom,
+			this.jours[indexJour],
+			index,
+			estAdresse ? avantParentheses : entreParentheses,
+			estAdresse ? entreParentheses : "",
+			estAdresse ? "" : avantParentheses,
+			""
+		);
 
-// <optional> = *(<description>)
-// <description> = Nom "(" Adresse ")"
-VpfParser.prototype.description = function(input){
-    var matched = input.match(/^(.+?)\s*\((.+)\)$/);
-    if(matched){
-        return {
-            nm: matched[1].trim(),
-            ad: matched[2].trim()
-        };
-    }else{
-        this.errMsg("Invalid description", input);
-        return null;
-    }
-}
+		this.parsedCreneaux.push(creneau);
+	});
+};
+
+VpfParser.prototype.erreur = function(message) {
+	this.errors.push(message);
+	this.errorCount++;
+	console.log("Erreur de parsing : " + message);
+};
 
 module.exports = VpfParser;

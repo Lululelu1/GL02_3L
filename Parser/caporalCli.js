@@ -1,114 +1,76 @@
-const fs = require('fs');
-const colors = require('colors');
-const VpfParser = require('./VpfParser.js');
-
-const vg = require('vega');
-const vegalite = require('vega-lite');
-
+const fs = require("node:fs/promises");
+const VpfParser = require("./VpfParser.js");
 const cli = require("@caporal/core").default;
 
+function lirePlanning(file, logger, suite) {
+  fs.readFile(file, "utf8", function(err, data) {
+    if (err) {
+      logger.warn("Impossible de lire le fichier : " + err.message);
+      return;
+    }
+
+    const parser = new VpfParser();
+
+    if (!parser.parse(data)) {
+      logger.warn("Le fichier contient " + parser.errorCount + " erreur(s).");
+      return;
+    }
+
+    suite(parser);
+  });
+}
+
+
+function afficherCreneau(creneau, logger) {
+  let texte = creneau.jour +
+    " — créneau " + creneau.heure +
+    " — " + creneau.nom;
+
+  if (creneau.metier) {
+    texte += " — métier : " + creneau.metier;
+  }
+
+  if (creneau.adresse) {
+    texte += " — adresse : " + creneau.adresse;
+  }
+
+  logger.info(texte);
+}
+
+
 cli
-	.version('vpf-parser-cli')
-	.version('0.07')
-	// check Vpf
-	.command('check', 'Check if <file> is a valid Vpf file')
-	.argument('<file>', 'The file to check with Vpf parser')
-	.option('-s, --showSymbols', 'log the analyzed symbol at each step', { validator : cli.BOOLEAN, default: false })
-	.option('-t, --showTokenize', 'log the tokenization results', { validator: cli.BOOLEAN, default: false })
-	.action(({args, options, logger}) => {
-		
-		fs.readFile(args.file, 'utf8', function (err,data) {
-			if (err) {
-				return logger.warn(err);
-			}
-	  
-			var analyzer = new VpfParser(options.showTokenize, options.showSymbols);
-			analyzer.parse(data);
-			
-			if(analyzer.errorCount === 0){
-				logger.info("The .vpf file is a valid vpf file".green);
-			}else{
-				logger.info("The .vpf file contains error".red);
-			}
-			
-			logger.debug(analyzer.parsedPOI);
+  .command("check", "Vérifier un fichier de planning")
+  .argument("<file>", "Chemin du fichier à vérifier")
+  .action(async ({ args, logger }) => {
+    let data;
 
-		});
-			
-	})
-	
-	// readme
-	.command('readme', 'Display the README.txt file')
-	.action(({args, options, logger}) => {
-		fs.readFile("./README.txt", 'utf8', function(err, data){
-			if(err){
-				return logger.warn(err);
-			}
-			
-			logger.info(data);
-		});
-		
-	})
-	
-	// search
-	.command('search', 'Free text search on POIs\' name')
-	.argument('<file>', 'The Vpf file to search')
-	.argument('<needle>', 'The text to look for in POI\'s names')
-	.action(({args, options, logger}) => {
-		fs.readFile(args.file, 'utf8', function (err,data) {
-		if (err) {
-			return logger.warn(err);
-		}
-  
-		analyzer = new VpfParser();
-		analyzer.parse(data);
-		
-		if(analyzer.errorCount === 0){
-			var n = new RegExp(args.needle);
-			var filtered = analyzer.parsedPOI.filter( p => p.name.match(n, 'i'));
-			logger.info("%s", JSON.stringify(filtered, null, 2));
-			
-		}else{
-			logger.info("The .vpf file contains error".red);
-		}
-		
-		});
-	})
+    try {
+      data = await fs.readFile(args.file, "utf8");
+    } catch (err) {
+      logger.warn(`Impossible de lire le fichier : ${err.message}`);
+      return;
+    }
 
-	
-	// abc
-	.command('abc', 'Organize POI in an Object grouped by name')
-	.argument('<file>', 'The Vpf file to group by')
-	.action(({args, options, logger}) => {
-		fs.readFile(args.file, 'utf8', function (err,data) {
-		if (err) {
-			return logger.warn(err);
-		}
-  
-		analyzer = new VpfParser();
-		analyzer.parse(data);
-		
-		if(analyzer.errorCount === 0){
+    const parser = new VpfParser();
+    const fichierValide = parser.parse(data);
 
-			var abc = analyzer.parsedPOI.reduce(function(acc, elt){
-				var idx = elt.name.charAt(0);
-				if(acc[idx]){
-					acc[idx].push(elt);
-				}else{
-					acc[idx] = [elt];
-				}
-				return acc;
-			}, {})
+    if (fichierValide) {
+      logger.info("Le fichier de planning est valide.");
+    } else {
+      logger.warn(`Le fichier contient ${parser.errorCount} erreur(s).`);
+    }
+  });
 
-			logger.info("%s", JSON.stringify(abc, null, 2));
-			
-		}else{
-			logger.info("The .vpf file contains error".red);
-		}
-		
-		});
-	})
-	
-	
+
+  .command("readme", "Afficher le fichier README.txt")
+  .action(async ({ logger }) => {
+    try {
+      const contenu = await fs.readFile("./README.txt", "utf8");
+      logger.info(contenu);
+    } catch (err) {
+      logger.warn(`Impossible de lire le README : ${err.message}`);
+    }
+  });
+
+
 cli.run(process.argv.slice(2));
-	
