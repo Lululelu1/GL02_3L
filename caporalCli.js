@@ -38,6 +38,7 @@ function afficherCreneau(creneau, logger) {
 }
 
 
+
 cli
   .command("check", "Vérifier un fichier de planning")
   .argument("<file>", "Chemin du fichier à vérifier")

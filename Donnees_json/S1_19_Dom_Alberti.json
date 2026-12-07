@@ -1,0 +1,170 @@
+{
+  "format": "pla",
+  "beneficiaire": {
+    "nom": "M. Alberti",
+    "adresse": "55 bis, rue Pinel, 99117 Tiloint"
+  },
+  "nombre_creneaux_par_jour": 48,
+  "planning": {
+    "lundi": [
+      {
+        "index_creneau": 13,
+        "horaire_estime": "06:30 - 07:00",
+        "service": "Infirmière",
+        "intervenant": "C. Gross",
+        "brut": "Infirmière (C. Gross)"
+      },
+      {
+        "index_creneau": 21,
+        "horaire_estime": "10:30 - 11:00",
+        "service": "Infirmière",
+        "intervenant": "M. Champs",
+        "brut": "Infirmière (M. Champs)"
+      },
+      {
+        "index_creneau": 22,
+        "horaire_estime": "11:00 - 11:30",
+        "service": "Repas",
+        "intervenant": "Sodoxa",
+        "brut": "Repas(Sodoxa)"
+      },
+      {
+        "index_creneau": 29,
+        "horaire_estime": "14:30 - 15:00",
+        "service": "AuxMedicoPsy",
+        "intervenant": "J. Derenne",
+        "brut": "AuxMedicoPsy(J. Derenne)"
+      },
+      {
+        "index_creneau": 30,
+        "horaire_estime": "15:00 - 15:30",
+        "service": "AuxMedicoPsy",
+        "intervenant": "J. Derenne",
+        "brut": "AuxMedicoPsy(J. Derenne)"
+      },
+      {
+        "index_creneau": 36,
+        "horaire_estime": "18:00 - 18:30",
+        "service": "Repas",
+        "intervenant": "Sodoxa",
+        "brut": "Repas(Sodoxa)"
+      }
+    ],
+    "mardi": [
+      {
+        "index_creneau": 22,
+        "horaire_estime": "11:00 - 11:30",
+        "service": "Repas",
+        "intervenant": "Sodoxa",
+        "brut": "Repas(Sodoxa)"
+      },
+      {
+        "index_creneau": 36,
+        "horaire_estime": "18:00 - 18:30",
+        "service": "Repas",
+        "intervenant": "Sodoxa",
+        "brut": "Repas(Sodoxa)"
+      }
+    ],
+    "mercredi": [],
+    "jeudi": [
+      {
+        "index_creneau": 22,
+        "horaire_estime": "11:00 - 11:30",
+        "service": "Repas",
+        "intervenant": "Sodoxa",
+        "brut": "Repas(Sodoxa)"
+      },
+      {
+        "index_creneau": 36,
+        "horaire_estime": "18:00 - 18:30",
+        "service": "Repas",
+        "intervenant": "Sodoxa",
+        "brut": "Repas(Sodoxa)"
+      }
+    ],
+    "vendredi": [
+      {
+        "index_creneau": 13,
+        "horaire_estime": "06:30 - 07:00",
+        "service": "Infirmière",
+        "intervenant": "C. Gross",
+        "brut": "Infirmière (C. Gross)"
+      },
+      {
+        "index_creneau": 17,
+        "horaire_estime": "08:30 - 09:00",
+        "service": "Ménage",
+        "intervenant": "A. Marie",
+        "brut": "Ménage (A. Marie)"
+      },
+      {
+        "index_creneau": 18,
+        "horaire_estime": "09:00 - 09:30",
+        "service": "Ménage",
+        "intervenant": "A. Marie",
+        "brut": "Ménage (A. Marie)"
+      },
+      {
+        "index_creneau": 19,
+        "horaire_estime": "09:30 - 10:00",
+        "service": "Ménage",
+        "intervenant": "A. Marie",
+        "brut": "Ménage (A. Marie)"
+      },
+      {
+        "index_creneau": 20,
+        "horaire_estime": "10:00 - 10:30",
+        "service": "Ménage",
+        "intervenant": "A. Marie",
+        "brut": "Ménage (A. Marie)"
+      },
+      {
+        "index_creneau": 22,
+        "horaire_estime": "11:00 - 11:30",
+        "service": "Repas",
+        "intervenant": "Sodoxa",
+        "brut": "Repas(Sodoxa)"
+      },
+      {
+        "index_creneau": 36,
+        "horaire_estime": "18:00 - 18:30",
+        "service": "Repas",
+        "intervenant": "Sodoxa",
+        "brut": "Repas(Sodoxa)"
+      }
+    ],
+    "samedi": [
+      {
+        "index_creneau": 22,
+        "horaire_estime": "11:00 - 11:30",
+        "service": "Repas",
+        "intervenant": "Sodoxa",
+        "brut": "Repas(Sodoxa)"
+      },
+      {
+        "index_creneau": 36,
+        "horaire_estime": "18:00 - 18:30",
+        "service": "Repas",
+        "intervenant": "Sodoxa",
+        "brut": "Repas(Sodoxa)"
+      }
+    ],
+    "dimanche": [
+      {
+        "index_creneau": 22,
+        "horaire_estime": "11:00 - 11:30",
+        "service": "Repas",
+        "intervenant": "Sodoxa",
+        "brut": "Repas(Sodoxa)"
+      },
+      {
+        "index_creneau": 36,
+        "horaire_estime": "18:00 - 18:30",
+        "service": "Repas",
+        "intervenant": "Sodoxa",
+        "brut": "Repas(Sodoxa)"
+      }
+    ]
+  }
+}
