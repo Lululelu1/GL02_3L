@@ -39,8 +39,6 @@ function afficherCreneau(creneau, logger) {
     logger.info(texte);
     }
 
-<<<<<<< Updated upstream
-=======
 function calcHoraire(index) {
   const debut = (index * 30);
   const heure_debut = (Math.floor(debut / 60));
@@ -208,7 +206,6 @@ async function enregistrerPlanning(nouveauPlanning) {
     "utf8"
   );
 }
->>>>>>> Stashed changes
 
 cli
   .command("check", "Vérifier un fichier de planning")
