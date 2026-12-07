@@ -1,6 +1,7 @@
-### README - PLA Format (VPF) Parser - Projet GL02
+### README - Logiciel PlanInfo - Projet GL02
 
-Description : Offer a recursive descent parser implemented in Javascript for reading and processing the PLA Format. This format allows to describe any planing in the format PLA. The files are in text format and should respect the following grammar.
+Description : Permet d'importer et exporter des planings, de générer des planings personalisés, de générer des visualisations.  
+Les planings importés doivent être en format .pla, et suivre cette grammaire : 
 
 &lt;planning&gt; = '###' WSP &lt;acteur&gt; &lt;eol&gt; &lt;jours&gt; &lt;eol&gt; 48(&lt;creneau&gt; / &lt;creneau_vide&gt;) ';'  
 &lt;jours&gt; = 'lundi;mardi;mercredi;jeudi;vendredi;samedi;dimanche'  
@@ -18,16 +19,14 @@ $ npm install
 
 ### Utilisation :
 
-$ node caporalCli.js &lt;command&gt; fileToParse [-hts]
-
-&lt;command&gt; : check
-
--h or --help 	:	 display the program help  
--t or --showTokenize :	 display the tokenization result  
--s or --showSymbols :	 display each step of the analysis  
-
-Optional parameters have to be before the mandatory file parameter.
-
+En lançant le main.js grâce a Node.js, il sera proposé plusieurs fonctionnalités, que l'on pourra choisir en entrant un numéro.  
+Les différentes options sont : 
+1 : Générer un planning personnalisé par intervenant  
+2 : Générer un planning personnalisé par bénéficiaire  
+3 : Exporter au format standard de calendrier  
+4 : Importer un format standard de calendrier  
+5 : Visualiser le nombre d'interventions par semaine  
+6 : Visualiser le nombre d'intervenants par domicile chaque jour pour une semaine
 
 
 ### Liste des contributeurs
