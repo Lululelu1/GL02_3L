@@ -5,24 +5,6 @@ const cli = require("@caporal/core").default;
 
 const JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
 
-function lirePlanning(file, logger, suite) {
-  fsSync.readFile(file, "utf8", function(err, data) {  
-    if (err) {
-      logger.warn("Impossible de lire le fichier : " + err.message);
-      return;
-    }
-
-    const parser = new PlaParser();
-
-    if (!parser.parse(data)) {
-      logger.warn("Le fichier contient " + parser.errorCount + " erreur(s).");
-      return;
-    }
-
-    suite(parser);
-  });
-}
-
 function afficherCreneau(creneau, logger) {
         let texte = creneau.jour +
         " — créneau " + creneau.heure +
@@ -43,6 +25,51 @@ function afficherCreneau(creneau, logger) {
 function estDomicile(parser) {
   return /^\d/.test(parser.acteurContexte);
 }
+
+function extraireSemaine(nomFichier) {
+  const nom = nomFichier.split("/").pop();
+  const morceaux = nom.split("_");
+
+  const debut = morceaux[0];
+  const fin = morceaux[1];
+
+  if (debut.startsWith("S") || debut.startsWith("s")) {
+    const numDebut = Number(debut.slice(1));
+
+    if (!isNaN(numDebut)) {
+      if (fin && !isNaN(Number(fin))) {
+        return numDebut + " à " + Number(fin);
+      }
+      return "" + numDebut;
+    }
+  }
+  return null;
+}
+
+function lirePlanning(file, logger, suite) {
+  fsSync.readFile(file, "utf8", function(err, data) {  
+    if (err) {
+      logger.warn("Impossible de lire le fichier : " + err.message);
+      return;
+    }
+
+    const parser = new PlaParser();
+
+    if (!parser.parse(data)) {
+      logger.warn("Le fichier contient " + parser.errorCount + " erreur(s).");
+      return;
+    }
+
+    const semaine = extraireSemaine(file);
+    if (semaine !== null) {
+      logger.info("Semaine " + semaine);
+    }
+
+    suite(parser);
+  });
+}
+
+
 
 
 function deuxChiffres(n) {
@@ -208,7 +235,7 @@ cli
       return;
     }
 
-    const compte = [0, 0, 0, 0, 0, 0, 0];
+    const semaines = {};
     let total = 0;
 
     fichiers.forEach(function(nomFichier) {
@@ -223,9 +250,16 @@ cli
         return;
       }
 
+      const numSemaine = extraireSemaine(nomFichier);
+      const cle = numSemaine !== null ? numSemaine : "Inconnue";
+
+      if (!semaines[cle]) {
+        semaines[cle] = [0, 0, 0, 0, 0, 0, 0];
+      }
+
       parser.parsedCreneaux.forEach(function(creneau) {
         if (args.type === "tout" || creneau.metier.toLowerCase() === args.type.toLowerCase()) {
-          compte[JOURS.indexOf(creneau.jour)]++;
+          semaines[cle][JOURS.indexOf(creneau.jour)]++;
           total++;
         }
       });
@@ -236,10 +270,31 @@ cli
       return;
     }
 
-    JOURS.forEach(function(jour, k) {
-      logger.info(jour.padEnd(9) + "█".repeat(compte[k]) + " " + compte[k]);
+    const listeSemaines = Object.keys(semaines).sort(function(a, b) {
+      return parseInt(a) - parseInt(b);
     });
-    logger.info("Total : " + total);
+
+    listeSemaines.forEach(function(sem, index) {
+      const compte = semaines[sem];
+      let totalSemaine = 0;
+
+      // Saut de ligne propre uniquement entre les semaines (pas tout en haut)
+      if (index > 0) {
+        console.log("");
+      }
+
+      logger.info("--- Semaine " + sem + " ---");
+
+      JOURS.forEach(function(jour, k) {
+        logger.info(jour.padEnd(9) + "█".repeat(compte[k]) + " " + compte[k]);
+        totalSemaine += compte[k];
+      });
+
+      logger.info("Total semaine " + sem + " : " + totalSemaine);
+    });
+
+    console.log("");
+    logger.info("Total général : " + total);
   })
 
   .command("jours", "Nombre d'intervenants par jour pour un domicile")
