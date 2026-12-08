@@ -43,6 +43,6 @@ Une fois le logiciel lancé, vous aurez 5 choix pour les 5 fonctionnalités pré
 
 ### Liste des contributeurs
 #### Groupe 3L
-L.GILBERT <lucas.gilbert@utt.fr>
-L.FOUCHER <logan.foucher@utt.fr>
+L.GILBERT <lucas.gilbert@utt.fr>  
+L.FOUCHER <logan.foucher@utt.fr>  
 L.BRAGA <louis.braga@utt.fr>  
