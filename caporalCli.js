@@ -1,6 +1,6 @@
 const fs = require("node:fs/promises");
 const fsSync = require("node:fs");
-const VpfParser = require("./VpfParser.js");
+const PlaParser = require("./PlaParser.js");
 const cli = require("@caporal/core").default;
 
 const JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
@@ -12,7 +12,7 @@ function lirePlanning(file, logger, suite) {
       return;
     }
 
-    const parser = new VpfParser();
+    const parser = new PlaParser();
 
     if (!parser.parse(data)) {
       logger.warn("Le fichier contient " + parser.errorCount + " erreur(s).");
@@ -71,7 +71,7 @@ cli
       return;
     }
 
-    const parser = new VpfParser();
+    const parser = new PlaParser();
     const fichierValide = parser.parse(data);
 
     if (fichierValide) {
@@ -216,7 +216,7 @@ cli
         return;
       }
 
-      const parser = new VpfParser();
+      const parser = new PlaParser();
       const data = fsSync.readFileSync(args.dossier + "/" + nomFichier, "utf8");
 
       if (!parser.parse(data) || !estDomicile(parser)) {
