@@ -33,16 +33,16 @@ Une fois les dépendances installées, utilisez cette commande pour lancer le lo
 
 Une fois le logiciel lancé, vous aurez 5 choix pour les 5 fonctionnalités présentes actuellement, dont voici la liste :
 
-1. : Générer un planning personnalisé par intervenant  
-2. : Générer un planning personnalisé par bénéficiaire  
-3. : Exporter au format standard de calendrier  
-4. : Visualiser le nombre d'interventions par semaine  
-5. : Visualiser le nombre d'intervenants par domicile chaque jour pour une semaine
+1. Générer un planning personnalisé par intervenant  
+2. Générer un planning personnalisé par bénéficiaire  
+3. Exporter au format standard de calendrier  
+4. Visualiser le nombre d'interventions par semaine  
+5. Visualiser le nombre d'intervenants par domicile chaque jour pour une semaine
 
 ---
 
 ### Liste des contributeurs
 #### Groupe 3L
-L.GILBERT (lucas.gilbert@utt.fr)  
-L.FOUCHER (logan.foucher@utt.fr)  
-L.BRAGA (louis.braga@utt.fr)  
+L.GILBERT <lucas.gilbert@utt.fr>
+L.FOUCHER <logan.foucher@utt.fr>
+L.BRAGA <louis.braga@utt.fr>  
