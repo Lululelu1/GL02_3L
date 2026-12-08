@@ -22,8 +22,13 @@ Les données entrées dans le logiciel doivent suivre la grammaire suivante :
 
 ### Données utilisées
 
-Pour présenter ce logiciel, des données sont fournies à titre d'exemple. Elles sont stockées dans le dossier /Plannings/ de l'application. Les fichiers contenant `Int` contiennent les plannings des intervenants, tandis que les fichiers contenant `Dom` contiennent les plannings des bénéficiaires.
-Voici la liste exhaustive des données présentes dans l'application.
+Pour présenter ce logiciel, des données sont fournies à titre d'exemple. Elles sont stockées dans le dossier /Plannings/ de l'application. 
+Chaque fichier est composé ainsi : 
+S`numéro des semaines concernées`\_`bénéficiaire ou intervenant`\_`Nom` `.pla`.
+
+Par exemple, le fichier S1_19_Dom_Alberti.pla correspond au planning des semaines 1 à 19 du bénéficiaire Alberti.
+
+Voici la liste exhaustive des données présentes dans l'application :
 
 + S1_19_Dom_Alberti.pla
 + S20_Dom_Alberti.pla
@@ -31,6 +36,8 @@ Voici la liste exhaustive des données présentes dans l'application.
 + S1_19_Int_Gros.pla
 + S20_Int_Gross.pla
 + S21_52_Int_Gross.pla
+
+---
 
 ### Installation
 Il faut nécessairement télécharger toutes les dépendances nécessaires au bon fonctionnement de l'application. Pour cela, ouvrez votre invite de commande Bash shell, placez vous dans la racine du projet et écrivez cette commande :
