@@ -6,7 +6,7 @@
 Ce logiciel a été conçu en suivant le cahier des charges fourni par le groupe PTCMS (Contributeurs : T. Balez, C. Baudy, P. Dubois).
 Il s'inscrit dans l'objectif de l'entreprise Adom de créer un nouveau logiciel de traitement des plannings de ses employés dans un format standard.
 Ce logiciel nommé PlanInfo est capable de générer un planning personnalisé par intervenant et par bénéficiaire, d'exporter au format standard un calendrier et de visualiser le nombre d'intervenants par semaine ou par domicile.
-Les données entrées dans le logociel doivent suivre la grammaire suivante :
+Les données entrées dans le logiciel doivent suivre la grammaire suivante :
 
 &lt;planning&gt; = '###' WSP &lt;acteur&gt; &lt;eol&gt; &lt;jours&gt; &lt;eol&gt; 48(&lt;creneau&gt; / &lt;creneau_vide&gt;) ';'  
 &lt;jours&gt; = 'lundi;mardi;mercredi;jeudi;vendredi;samedi;dimanche'  
@@ -21,7 +21,7 @@ Les données entrées dans le logociel doivent suivre la grammaire suivante :
 ---
 
 ### Installation
-Ouvrez votre invite de commande bash shell, placez vous dans la racine du projet, et écrivez cete commande :
+Ouvrez votre invite de commande bash shell, placez vous dans la racine du projet, et écrivez cette commande :
 
 > $ npm install
 
@@ -33,11 +33,11 @@ Une fois les dépendances installées, utilisez cette commande pour lancer le lo
 
 Une fois le logiciel lancé, vous aurez 5 choix pour les 5 fonctionnalités présentes actuellement, dont voici la liste :
 
-1 : Générer un planning personnalisé par intervenant  
-2 : Générer un planning personnalisé par bénéficiaire  
-3 : Exporter au format standard de calendrier  
-4 : Visualiser le nombre d'interventions par semaine  
-5 : Visualiser le nombre d'intervenants par domicile chaque jour pour une semaine
++ 1 : Générer un planning personnalisé par intervenant  
++ 2 : Générer un planning personnalisé par bénéficiaire  
++ 3 : Exporter au format standard de calendrier  
++ 4 : Visualiser le nombre d'interventions par semaine  
++ 5 : Visualiser le nombre d'intervenants par domicile chaque jour pour une semaine
 
 ---
 
