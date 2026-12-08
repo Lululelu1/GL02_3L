@@ -215,7 +215,7 @@ cli
       lignes.push("END:VCALENDAR");
 
       try {
-        fsSync.writeFileSync(args.destination, + ".ics", lignes.join("\r\n") + "\r\n", "utf8");
+        fsSync.writeFileSync(args.destination + ".ics", lignes.join("\r\n") + "\r\n", "utf8");
         logger.info("Le planning a bien été exporté dans " + args.destination);
       } catch (err) {
         logger.warn("Erreur d'écriture : " + err.message);
