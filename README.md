@@ -20,8 +20,20 @@ Les données entrées dans le logiciel doivent suivre la grammaire suivante :
 
 ---
 
+### Données utilisées
+
+Pour présenter ce logiciel, des données sont fournies à titre d'exemple. Elles sont stockées dans le dossier /Plannings/ de l'application. Les fichiers contenant `Int` contiennent les plannings des intervenants, tandis que les fichiers contenant `Dom` contiennent les plannings des bénéficiaires.
+Voici la liste exhaustive des données présentes dans l'application.
+
++ S1_19_Dom_Alberti.pla
++ S20_Dom_Alberti.pla
++ S21_52_Dom_Alberti.pla
++ S1_19_Int_Gros.pla
++ S20_Int_Gross.pla
++ S21_52_Int_Gross.pla
+
 ### Installation
-Ouvrez votre invite de commande bash shell, placez vous dans la racine du projet, et écrivez cette commande :
+Il faut nécessairement télécharger toutes les dépendances nécessaires au bon fonctionnement de l'application. Pour cela, ouvrez votre invite de commande Bash shell, placez vous dans la racine du projet et écrivez cette commande :
 
 > $ npm install
 
